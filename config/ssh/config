@@ -15,11 +15,14 @@ Match !originalhost "*-claude" exec "test -S ~/.1password/agent.sock"
     IdentityAgent ~/.1password/agent.sock
 
 Host *
-    # Each machine's public key is ~/.ssh/<hostname>.pub; %L is the short
-    # hostname. Only that key is offered.
     IdentitiesOnly yes
-    IdentityFile ~/.ssh/%L.pub
     SetEnv TERM=xterm-256color
+
+# Each machine's public key is ~/.ssh/<hostname>.pub; %L is the short
+# hostname. Only that key is offered. The *-claude hosts skip it: they use
+# Claude's own key with no agent, and ssh warns about a .pub file it can't load.
+Host * !*-claude
+    IdentityFile ~/.ssh/%L.pub
 
 # Network
 Host pfsense
