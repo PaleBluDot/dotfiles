@@ -1,3 +1,25 @@
+# Claude
+# Claude's own login (~/.ssh/claude, no passphrase, never in an agent), so
+# remote tasks don't wait for a 1Password approval. This section has to stay
+# at the top, above the Match and Host * blocks: ssh keeps the first value it
+# finds, so only here does IdentityAgent none win over 1Password's agent.
+# On the server, the key's authorized_keys line is restricted with
+# from="<omasurface IP>".
+Host atlas-claude
+    HostName {{ op://lab/atlas/hostname }}
+    User {{ op://lab/atlas/username }}
+    IdentityAgent none
+    IdentitiesOnly yes
+    IdentityFile ~/.ssh/claude
+
+Host pfsense-claude
+    HostName {{ op://lab/pfsense/hostname }}
+    User {{ op://lab/pfsense/username }}
+    IdentityAgent none
+    IdentitiesOnly yes
+    IdentityFile ~/.ssh/claude
+
+
 # Host entries 1Password generates (SSH bookmarks), if any.
 Include ~/.ssh/1Password/config
 
