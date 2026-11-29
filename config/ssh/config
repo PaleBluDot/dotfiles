@@ -1,37 +1,17 @@
-# Claude
-# Claude's own login (~/.ssh/claude, no passphrase, never in an agent), so
-# remote tasks don't wait for a 1Password approval. This section has to stay
-# at the top, above the Match and Host * blocks: ssh keeps the first value it
-# finds, so only here does IdentityAgent none win over 1Password's agent.
-# On the server, the key's authorized_keys line is restricted with
-# from="<omasurface IP>".
-Host atlas-claude
-    HostName {{ op://lab/atlas/hostname }}
-    User {{ op://lab/atlas/username }}
-    IdentityAgent none
-    IdentitiesOnly yes
-    IdentityFile ~/.ssh/claude
-
-Host pfsense-claude
-    HostName {{ op://lab/pfsense/hostname }}
-    User {{ op://lab/pfsense/username }}
-    IdentityAgent none
-    IdentitiesOnly yes
-    IdentityFile ~/.ssh/claude
-
-
 # Host entries 1Password generates (SSH bookmarks), if any.
 Include ~/.ssh/1Password/config
 
 # All keys live in 1Password; its agent approves every use. Agent path differs per OS.
-Match exec "test \"$(uname)\" = Darwin"
+# The *-claude hosts are skipped here: they use Claude's own key with no agent
+# (see their Host blocks below), and ssh keeps the first IdentityAgent it finds.
+Match !originalhost "*-claude" exec "test \"$(uname)\" = Darwin"
     IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
 # Linux: 1Password's agent only exists with the desktop app running. Without
 # it (a machine with no desktop) ssh uses $SSH_AUTH_SOCK instead: the
 # systemd ssh-agent that config/shell/env points at, keys loaded from
 # 1Password with the op CLI.
-Match exec "test -S ~/.1password/agent.sock"
+Match !originalhost "*-claude" exec "test -S ~/.1password/agent.sock"
     IdentityAgent ~/.1password/agent.sock
 
 Host *
@@ -46,6 +26,16 @@ Host pfsense
     HostName {{ op://lab/pfsense/hostname }}
     User {{ op://lab/pfsense/username }}
 
+# Claude's own login: ~/.ssh/claude, no agent, so unattended tasks don't wait
+# for a 1Password approval. The server's authorized_keys line is restricted
+# with from="<omasurface IP>".
+Host pfsense-claude
+    HostName {{ op://lab/pfsense/hostname }}
+    User {{ op://lab/pfsense/username }}
+    IdentityAgent none
+    IdentitiesOnly yes
+    IdentityFile ~/.ssh/claude
+
 
 # Servers
 Host helix
@@ -59,6 +49,14 @@ Host blazar
 Host atlas
     HostName {{ op://lab/atlas/hostname }}
     User {{ op://lab/atlas/username }}
+
+# Claude's own login, see pfsense-claude.
+Host atlas-claude
+    HostName {{ op://lab/atlas/hostname }}
+    User {{ op://lab/atlas/username }}
+    IdentityAgent none
+    IdentitiesOnly yes
+    IdentityFile ~/.ssh/claude
 
 
 # Devices
