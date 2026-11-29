@@ -77,6 +77,10 @@ Host surfarch
     HostName {{ op://lab/surfarch/hostname }}
     User {{ op://lab/surfarch/username }}
 
+Host omasurface
+    HostName {{ op://lab/omasurface/hostname }}
+    User {{ op://lab/omasurface/username }}
+
 
 # VMs
 Host svr-ubuntu
