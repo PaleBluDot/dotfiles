@@ -36,6 +36,17 @@ Host pfsense-claude
     IdentitiesOnly yes
     IdentityFile ~/.ssh/claude
 
+Host unifi
+    HostName {{ op://lab/unifi/hostname }}
+    User {{ op://lab/unifi/username }}
+
+Host unifi-claude
+    HostName {{ op://lab/unifi/hostname }}
+    User {{ op://lab/unifi/username }}
+    IdentityAgent none
+    IdentitiesOnly yes
+    IdentityFile ~/.ssh/claude
+
 
 # Servers
 Host helix
