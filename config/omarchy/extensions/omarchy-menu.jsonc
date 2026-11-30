@@ -27,4 +27,11 @@
   // Example: replace the default About action by reusing the same id. Existing
   // fields are kept unless overridden.
   // "about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
+
+  // Toggle > stay awake with the lid closed, one row per situation. ✓ = logind
+  // ignores the lid there. The helper is root-owned (dotfiles installs it), and
+  // the polkit rule 50-lid-power-toggle.rules lets pkexec run it with no password.
+  "trigger.toggle.lid-docked": {"icon":"󰌢","label":"Lid Closed: Stay Awake (Docked)","action":"pkexec /usr/local/sbin/lid-power-toggle docked toggle","checked":"busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitchDocked | grep -q ignore"},
+  "trigger.toggle.lid-power": {"icon":"󰌢","label":"Lid Closed: Stay Awake (Plugged In)","action":"pkexec /usr/local/sbin/lid-power-toggle power toggle","checked":"busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitchExternalPower | grep -q ignore"},
+  "trigger.toggle.lid-battery": {"icon":"󰌢","label":"Lid Closed: Stay Awake (On Battery)","action":"pkexec /usr/local/sbin/lid-power-toggle battery toggle","checked":"busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch | grep -q ignore"},
 }

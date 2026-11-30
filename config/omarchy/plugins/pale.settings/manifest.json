@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pale.settings",
+  "name": "Pale Settings",
+  "version": "1.0.0",
+  "author": "pale",
+  "license": "MIT",
+  "description": "Personal system settings at a glance. For now: what closing the lid does when docked, plugged in or on battery.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Pale Settings",
+    "description": "Shows and toggles what closing the lid does (docked, plugged in, on battery).",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 30
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "min": 5,
+        "max": 600,
+        "step": 5,
+        "defaultValue": 30
+      }
+    ]
+  }
+}

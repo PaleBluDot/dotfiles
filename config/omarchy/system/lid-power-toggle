@@ -1,0 +1,59 @@
+#!/bin/bash
+# Sets what closing the laptop lid does, separately for three situations
+# (run as root, via pkexec):
+#   docked  : an external monitor is connected   -> HandleLidSwitchDocked
+#   power   : plugged in, no external monitor    -> HandleLidSwitchExternalPower
+#   battery : on battery, no external monitor    -> HandleLidSwitch
+# Actions: on = stay awake (ignore), off = sleep (suspend), toggle = flip the live value.
+# Each situation has its own drop-in in /etc/systemd/logind.conf.d and always holds
+# an explicit value, so one never falls back to another. logind is reloaded
+# afterwards, so the change applies straight away with no logout.
+# Installed by dotfiles.sh as a root-owned copy in /usr/local/sbin; the bar plugin
+# pale.settings and the Omarchy menu run it with pkexec.
+set -euo pipefail
+
+DIR="/etc/systemd/logind.conf.d"
+
+usage() {
+  echo "Usage: lid-power-toggle docked|power|battery on|off|toggle" >&2
+  exit 2
+}
+
+if [[ $EUID -ne 0 ]]; then
+  echo "lid-power-toggle: run this as root (pkexec lid-power-toggle ...)" >&2
+  exit 1
+fi
+
+[[ $# -eq 2 ]] || usage
+
+case "$1" in
+  docked) key=HandleLidSwitchDocked; file="$DIR/31-lid-docked.conf" ;;
+  power) key=HandleLidSwitchExternalPower; file="$DIR/30-lid-external-power.conf" ;;
+  battery) key=HandleLidSwitch; file="$DIR/32-lid-battery.conf" ;;
+  *) usage ;;
+esac
+
+current() {
+  busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
+    org.freedesktop.login1.Manager "$key"
+}
+
+case "$2" in
+  on) value=ignore ;;
+  off) value=suspend ;;
+  toggle)
+    if [[ $(current) == 's "ignore"' ]]; then
+      value=suspend
+    else
+      value=ignore
+    fi
+    ;;
+  *) usage ;;
+esac
+
+install -d -m 755 "$DIR"
+printf '[Login]\n%s=%s\n' "$key" "$value" >"$file"
+chmod 644 "$file"
+
+systemctl reload systemd-logind
+echo "lid closed ($1): $([[ $value == ignore ]] && echo 'stay awake' || echo 'sleep')"

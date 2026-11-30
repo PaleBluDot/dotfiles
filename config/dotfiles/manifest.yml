@@ -351,7 +351,11 @@ tools:
   # it's enabled; it starts the .service. surface-boot-theme-apply draws the
   # boot menu wallpaper with ImageMagick in FiraCode Nerd Font: without
   # them it fails and the boot screens keep the stock look. hooks/omarchy.sh
-  # runs it once after linking.
+  # runs it once after linking. lid-power-toggle sets what closing the lid
+  # does when docked, plugged in or on battery (the bar plugin pale.settings
+  # and the Omarchy menu run it with pkexec); it must be a root-owned copy
+  # because it runs as root.
+  # 50-lid-power-toggle.rules lets wheel run just that helper without a password.
   omarchy:
     package:
       arch: [omarchy, imagemagick, ttf-firacode-nerd]
@@ -360,6 +364,8 @@ tools:
       omarchy/system/surface-boot-theme-apply: /usr/local/sbin/surface-boot-theme-apply
       omarchy/system/surface-boot-theme.service: /etc/systemd/system/surface-boot-theme.service
       omarchy/system/surface-boot-theme.path: /etc/systemd/system/surface-boot-theme.path
+      omarchy/system/lid-power-toggle: /usr/local/sbin/lid-power-toggle
+      omarchy/system/50-lid-power-toggle.rules: /etc/polkit-1/rules.d/50-lid-power-toggle.rules
 
   ranger:
     package:
