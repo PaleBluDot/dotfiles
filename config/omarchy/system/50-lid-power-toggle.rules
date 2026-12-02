@@ -1,0 +1,13 @@
+// Lets the lid switches (pale.settings bar plugin, Omarchy menu) run
+// /usr/local/sbin/lid-power-toggle through pkexec without a password.
+// Only that one root-owned helper, only for wheel members, only in an active
+// local session (not over SSH). The helper accepts nothing but
+// docked|power|battery + on|off|toggle, so the most this allows is changing
+// what closing the lid does.
+polkit.addRule(function (action, subject) {
+  if (action.id == "org.freedesktop.policykit.exec" &&
+      action.lookup("program") == "/usr/local/sbin/lid-power-toggle" &&
+      subject.isInGroup("wheel") && subject.local && subject.active) {
+    return polkit.Result.YES;
+  }
+});
