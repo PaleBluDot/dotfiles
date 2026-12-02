@@ -114,6 +114,10 @@ Host svr-omarchy
     HostName {{ op://lab/svr-omarchy/hostname }}
     User {{ op://lab/svr-omarchy/username }}
 
+Host kaji
+    HostName {{ op://lab/kaji/hostname }}
+    User {{ op://lab/kaji/username }}
+
 
 # Test
 Host svr-ubuntu-2204
